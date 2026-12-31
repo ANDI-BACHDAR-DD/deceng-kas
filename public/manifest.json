@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "Deceng Kas",
+  "short_name": "Deceng Kas",
+  "description": "Catat uang secepat mengetik pesan, dan lihat jatah aman hari ini. Tetap jalan tanpa internet.",
+  "lang": "id",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#07090e",
+  "theme_color": "#07090e",
+  "categories": ["finance", "productivity", "lifestyle"],
+  "shortcuts": [
+    { "name": "Catat pengeluaran", "short_name": "Catat", "url": "/?catat=1", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Pindai struk", "short_name": "Pindai", "url": "/scan", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
