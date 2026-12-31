@@ -8,3 +8,5 @@ export const DashboardLoader = dynamic(() => import("./home/dashboard").then((mo
 export const ScannerLoader = dynamic(() => import("./scan/scanner").then((module) => module.Scanner), { ssr: false, loading: () => <Outline title="Pindai struk" /> });
 export const BudgetsLoader = dynamic(() => import("./budgets/budgets").then((module) => module.Budgets), { ssr: false, loading: () => <Outline title="Anggaran" /> });
 export const HistoryLoader = dynamic(() => import("./transactions/history").then((module) => module.History), { ssr: false, loading: () => <Outline title="Riwayat" /> });
+export const SubscriptionsLoader = dynamic(() => import("./bills/subscriptions").then((module) => module.Subscriptions), { ssr: false, loading: () => <Outline title="Tagihan dan langganan" /> });
+export const GoalsLoader = dynamic(() => import("./goals/goals").then((module) => module.Goals), { ssr: false, loading: () => <Outline title="Target tabungan" /> });
