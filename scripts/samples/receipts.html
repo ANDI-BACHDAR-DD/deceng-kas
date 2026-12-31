@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- The three invented receipts in public/samples. Open it with ?minimarket, ?qris or ?listrik at 900 x 1200 and take a picture. Every shop, number and person in them is made up. -->
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 900px; height: 1200px; overflow: hidden; position: relative; font-family: "Liberation Sans", Arial, sans-serif; }
+  section { position: absolute; inset: 0; display: none; }
+  .shade { position: absolute; inset: 0; background: radial-gradient(120% 90% at 25% 12%, rgb(255 246 225 / 0.3), transparent 52%), radial-gradient(130% 110% at 40% 35%, transparent 55%, rgb(0 0 0 / 0.45)); pointer-events: none; }
+  .line { display: flex; justify-content: space-between; gap: 20px; }
+  .cut { border-top: 3px dashed #333; margin: 16px 0; }
+  #minimarket { background: repeating-linear-gradient(91deg, rgb(70 38 14 / 0.12) 0 3px, transparent 3px 17px, rgb(255 220 170 / 0.08) 17px 21px, transparent 21px 46px), linear-gradient(100deg, #b98a5c, #a87649 40%, #bb8c5e); }
+  #minimarket .paper { position: absolute; left: 165px; top: 60px; width: 570px; padding: 44px 38px 60px; background: linear-gradient(#fdfdf9, #f6f5ee); color: #1b1d20; font: 26px/1.45 "Liberation Mono", monospace; transform: rotate(-1.6deg); box-shadow: 0 26px 44px rgb(40 18 4 / 0.45); clip-path: polygon(0 0, 100% 0, 100% 98.6%, 97% 100%, 94% 98.6%, 91% 100%, 88% 98.6%, 85% 100%, 82% 98.6%, 79% 100%, 76% 98.6%, 73% 100%, 70% 98.6%, 67% 100%, 64% 98.6%, 61% 100%, 58% 98.6%, 55% 100%, 52% 98.6%, 49% 100%, 46% 98.6%, 43% 100%, 40% 98.6%, 37% 100%, 34% 98.6%, 31% 100%, 28% 98.6%, 25% 100%, 22% 98.6%, 19% 100%, 16% 98.6%, 13% 100%, 10% 98.6%, 7% 100%, 4% 98.6%, 0 100%); }
+  #qris { background: linear-gradient(160deg, #0d3b52, #0a2434 70%); color: #10222c; }
+  #qris .sheet { position: absolute; left: 90px; top: 190px; width: 720px; background: #fff; border-radius: 44px; padding: 120px 56px 56px; text-align: center; }
+  #qris .tick { position: absolute; left: 50%; top: -74px; width: 148px; height: 148px; margin-left: -74px; border-radius: 50%; background: #1aa36f; border: 12px solid #fff; color: #fff; font-size: 84px; line-height: 122px; font-weight: bold; }
+  #qris .line { font-size: 28px; padding: 17px 0; text-align: left; border-top: 2px solid #e6ecef; }
+  #qris .line span:first-child { color: #5d7280; }
+  #listrik { background: linear-gradient(#e4e8ec, #c6ced6); color: #17222e; }
+  #listrik .paper { position: absolute; left: 80px; top: 130px; width: 740px; padding: 0 0 46px; background: #fffefb; transform: rotate(0.9deg); box-shadow: 0 26px 44px rgb(20 30 50 / 0.35); }
+  #listrik .head { background: #1c5f8f; color: #fff; padding: 30px 42px; font-size: 38px; font-weight: bold; }
+  #listrik .line { font-size: 28px; padding: 13px 42px; }
+  #listrik .line b { white-space: nowrap; }
+</style>
+
+<section id="minimarket"><div class="paper">
+  <div style="text-align:center"><b style="font-size:36px">MINIMARKET CONTOH</b><br>Jl. Karangan No. 7<br>Kota Contoh</div>
+  <div class="cut"></div>
+  <div class="line"><span>30/12/2026</span><span>18:42</span></div><div>Struk contoh 000123</div>
+  <div class="cut"></div>
+  BERAS 2,5KG<div class="line"><span>1 x 38.500</span><span>38.500</span></div>
+  TELUR 10 BTR<div class="line"><span>1 x 27.900</span><span>27.900</span></div>
+  SABUN MANDI CAIR<div class="line"><span>1 x 16.000</span><span>16.000</span></div>
+  MI GORENG PAKET 3<div class="line"><span>1 x 9.500</span><span>9.500</span></div>
+  <div class="cut"></div>
+  <div class="line"><span>SUBTOTAL</span><span>91.900</span></div>
+  <div class="line"><span>DISKON</span><span>-4.500</span></div>
+  <div class="line" style="font-size:36px;font-weight:bold;margin-top:8px"><span>TOTAL</span><span>87.400</span></div>
+  <div class="line" style="margin-top:8px"><span>TUNAI</span><span>100.000</span></div>
+  <div class="line"><span>KEMBALI</span><span>12.600</span></div>
+  <div class="cut"></div><div style="text-align:center">TERIMA KASIH</div>
+</div></section>
+
+<section id="qris">
+  <div style="position:absolute;left:56px;right:56px;top:40px;color:#d9ecf5;font-size:28px;font-weight:bold;display:flex;justify-content:space-between"><b>19.26</b><span>Tangkapan layar contoh</span></div>
+  <div class="sheet"><div class="tick">✓</div>
+    <div style="font-size:32px;color:#5d7280">Pembayaran QRIS berhasil</div>
+    <div style="font-size:78px;font-weight:bold;letter-spacing:-2px;margin:18px 0 40px">Rp46.000</div>
+    <div class="line"><span>Dibayar ke</span><b>Kafe Contoh Kaliurang</b></div>
+    <div class="line"><span>Tanggal</span><b>29 Des 2026, 19:25</b></div>
+    <div class="line"><span>Sumber dana</span><b>Saldo GoPay</b></div>
+    <div class="line"><span>Biaya layanan</span><b>Rp0</b></div>
+    <div class="line"><span>No. referensi</span><b>CONTOH-0029</b></div>
+    <div style="margin-top:38px;padding:24px;border-radius:22px;background:#0f6f8a;color:#fff;font-size:30px;font-weight:bold">Selesai</div>
+  </div>
+</section>
+
+<section id="listrik"><div class="paper">
+  <div class="head">STRUK PEMBAYARAN LISTRIK<div style="font-size:25px;font-weight:normal;margin-top:6px">PLN Pascabayar, lembar contoh</div></div>
+  <div style="height:22px"></div>
+  <div class="line"><span>Tanggal bayar</span><b>20/12/2026 08:15</b></div>
+  <div class="line"><span>ID pelanggan</span><b>0000 0000 0000</b></div>
+  <div class="line"><span>Nama</span><b>PELANGGAN CONTOH</b></div>
+  <div class="line"><span>Tarif / daya</span><b>R1 / 1300 VA</b></div>
+  <div class="line"><span>Periode</span><b>DES 2026</b></div>
+  <div class="line"><span>Stand meter</span><b>10412 - 10602</b></div>
+  <div class="cut" style="margin:20px 42px"></div>
+  <div class="line"><span>Tagihan listrik</span><b>Rp 275.000,00</b></div>
+  <div class="line"><span>Biaya admin</span><b>Rp 2.500,00</b></div>
+  <div class="line" style="font-size:38px;background:#e8f1f7;margin-top:14px"><b>TOTAL BAYAR</b><b>Rp 277.500,00</b></div>
+  <div class="line" style="margin-top:14px"><span>Dibayar dengan</span><b>Debit BCA</b></div>
+  <div style="text-align:center;font-size:24px;margin-top:30px;color:#4b5a68">Contoh untuk mencoba pemindai. Bukan bukti pembayaran.</div>
+</div></section>
+<div class="shade"></div>
+<script>document.getElementById(location.search.slice(1)).style.display = "block"; if (location.search === "?qris") document.querySelector(".shade").remove();</script>

@@ -5,3 +5,6 @@ import { Outline } from "@/components/ui/outline";
 
 /** Every page reads IndexedDB and the clock of the device, so the server draws only an outline of it. */
 export const DashboardLoader = dynamic(() => import("./home/dashboard").then((module) => module.Dashboard), { ssr: false, loading: () => <Outline title="Jatah aman hari ini" /> });
+export const ScannerLoader = dynamic(() => import("./scan/scanner").then((module) => module.Scanner), { ssr: false, loading: () => <Outline title="Pindai struk" /> });
+export const BudgetsLoader = dynamic(() => import("./budgets/budgets").then((module) => module.Budgets), { ssr: false, loading: () => <Outline title="Anggaran" /> });
+export const HistoryLoader = dynamic(() => import("./transactions/history").then((module) => module.History), { ssr: false, loading: () => <Outline title="Riwayat" /> });
