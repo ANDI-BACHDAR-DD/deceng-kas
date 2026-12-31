@@ -3,17 +3,46 @@ import { addDays, dayOf } from "@/lib/money/days";
 import { daySchema, EXPENSE_CATEGORIES, MOST, type Category, type Kind, type Transaction, type Wallet } from "@/lib/money/types";
 import { parse } from "@/lib/parse/parse";
 
+const SAYS = {
+  is_receipt: "Whether the picture shows a receipt, a bill, or a screenshot of a payment or transfer",
+  merchant: "Shop, company or person that was paid, or that paid, in normal capitals",
+  day: "Date of the payment as YYYY-MM-DD. Indonesian dates are day before month",
+  total: "What was really paid in the end, in whole rupiah. Not the cash handed over, not the change, not the balance",
+  direction: "IN only if the picture shows money that its owner received",
+  category: "FOOD meals, coffee, snacks. TRANSPORT fuel, parking, rides, tickets. BILLS electricity, water, internet, phone credit, rent, insurance. SHOPPING groceries, household, clothes, electronics. HOBBY sport, races, cinema, travel. RESEARCH books, courses, printing. HEALTH medicine, doctors. FAMILY donations, gifts, relatives. OTHER anything else",
+  payment: "Bank, e-wallet or cash with which it was paid, as printed, such as 'BCA', 'GoPay', 'QRIS', 'Tunai'",
+  amount: "Price of this line, quantity already multiplied, before discounts that stand in lines of their own",
+  adjustments: "Everything between the sum of the lines and the total: tax, service and fees as plus, discounts and rounding down as minus. 0 if there is nothing",
+} as const;
+
+/**
+ * The form that Gemini fills in. It has no limits on lengths, numbers or lines on purpose: Google turns a schema into a grammar, and refuses it
+ * as "too many states" when a list of 60 lines has limits inside. `ReceiptReading` checks all of that afterwards.
+ */
+export const ReceiptForm = z.object({
+  is_receipt: z.boolean().describe(SAYS.is_receipt),
+  merchant: z.string().nullable().describe(SAYS.merchant),
+  day: z.string().nullable().describe(SAYS.day),
+  total: z.number().nullable().describe(SAYS.total),
+  direction: z.enum(["OUT", "IN"]).describe(SAYS.direction),
+  category: z.enum(EXPENSE_CATEGORIES).nullable().describe(SAYS.category),
+  payment: z.string().nullable().describe(SAYS.payment),
+  items: z.array(z.object({ name: z.string(), quantity: z.number(), amount: z.number().describe(SAYS.amount) })),
+  adjustments: z.number().describe(SAYS.adjustments),
+});
+
+const short = (longest: number) => z.string().transform((text) => text.trim().slice(0, longest));
 /** What stands on a receipt or a screenshot. Null means that it isn't there or can't be read. Nobody fills such a gap by guessing. */
 export const ReceiptReading = z.object({
-  is_receipt: z.boolean().describe("Whether the picture shows a receipt, a bill, or a screenshot of a payment or transfer"),
-  merchant: z.string().max(80).nullable().describe("Shop, company or person that was paid, or that paid, in normal capitals"),
-  day: z.string().max(10).nullable().describe("Date of the payment as YYYY-MM-DD. Indonesian dates are day before month"),
-  total: z.number().int().positive().max(MOST).nullable().describe("What was really paid in the end, in whole rupiah. Not the cash handed over, not the change, not the balance"),
-  direction: z.enum(["OUT", "IN"]).describe("IN only if the picture shows money that its owner received"),
-  category: z.enum(EXPENSE_CATEGORIES).nullable().describe("FOOD meals, coffee, snacks. TRANSPORT fuel, parking, rides, tickets. BILLS electricity, water, internet, phone credit, rent, insurance. SHOPPING groceries, household, clothes, electronics. HOBBY sport, races, cinema, travel. RESEARCH books, courses, printing. HEALTH medicine, doctors. FAMILY donations, gifts, relatives. OTHER anything else"),
-  payment: z.string().max(40).nullable().describe("Bank, e-wallet or cash with which it was paid, as printed, such as 'BCA', 'GoPay', 'QRIS', 'Tunai'"),
-  items: z.array(z.object({ name: z.string().max(80), quantity: z.number().positive().max(100_000), amount: z.number().int().min(0).max(MOST).describe("Price of this line, quantity already multiplied, before discounts that stand in lines of their own") })).max(60),
-  adjustments: z.number().int().min(-MOST).max(MOST).describe("Everything between the sum of the lines and the total: tax, service and fees as plus, discounts and rounding down as minus. 0 if there is nothing"),
+  is_receipt: z.boolean(),
+  merchant: short(80).nullable(),
+  day: short(10).nullable(),
+  total: z.number().int().positive().max(MOST).nullable(),
+  direction: z.enum(["OUT", "IN"]),
+  category: z.enum(EXPENSE_CATEGORIES).nullable(),
+  payment: short(40).nullable(),
+  items: z.array(z.object({ name: short(80), quantity: z.number().positive().max(100_000), amount: z.number().int().min(0).max(MOST) })).max(200),
+  adjustments: z.number().int().min(-MOST).max(MOST),
 });
 export type ReceiptReading = z.infer<typeof ReceiptReading>;
 

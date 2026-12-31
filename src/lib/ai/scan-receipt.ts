@@ -1,5 +1,5 @@
 import { APICallError, generateText, Output, RetryError, type LanguageModel } from "ai";
-import { ReceiptReading } from "@/lib/scan/shape";
+import { ReceiptForm, ReceiptReading } from "@/lib/scan/shape";
 import { fromThisSite, say, visitorOf } from "./guard";
 import { limiter } from "./limit";
 
@@ -45,7 +45,7 @@ export async function scanReceipt(request: Request, model: LanguageModel | null,
   try {
     const { output } = await generateText({
       model,
-      output: Output.object({ schema: ReceiptReading }),
+      output: Output.object({ schema: ReceiptForm }),
       instructions: RULES,
       messages: [{ role: "user", content: [{ type: "file", mediaType, data: image }, { type: "text", text: "Copy this receipt." }] }],
       temperature: 0,
@@ -53,7 +53,7 @@ export async function scanReceipt(request: Request, model: LanguageModel | null,
       maxRetries: 1,
       abortSignal: AbortSignal.any([request.signal, AbortSignal.timeout(40_000)]),
     });
-    return Response.json(output, { headers: { "cache-control": "no-store" } });
+    return Response.json(ReceiptReading.parse(output), { headers: { "cache-control": "no-store" } });
   } catch (problem) {
     // The reason, and never what was in the picture.
     console.error("scan failed:", reasonOf(problem));

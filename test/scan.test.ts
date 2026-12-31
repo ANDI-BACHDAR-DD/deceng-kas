@@ -35,9 +35,10 @@ describe("from a receipt to an entry", () => {
   });
 });
 
-const model = (text: string, seen: string[] = []) => new MockLanguageModelV4({
+const model = (text: string, seen: string[] = [], forms: unknown[] = []) => new MockLanguageModelV4({
   doGenerate: async (options) => {
     seen.push(JSON.stringify(options.prompt));
+    if (options.responseFormat?.type === "json") forms.push(options.responseFormat.schema);
     return { content: [{ type: "text", text }], finishReason: { unified: "stop", raw: "stop" }, usage: { inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 }, outputTokens: { total: 1, text: 1, reasoning: 0 } }, warnings: [] };
   },
 });
@@ -54,6 +55,18 @@ describe("the server route", () => {
     expect(await response.json()).toEqual(base);
     expect(seen[0]).toContain("image/jpeg");
     expect(seen[0]).toContain("Never work out a total");
+  });
+  it("asks with a form that has no limits, because Google refuses a long list with limits inside", async () => {
+    const forms: unknown[] = [];
+    await scanReceipt(photo(JPEG), model(JSON.stringify(base), [], forms), always);
+    expect(JSON.stringify(forms[0])).toContain("merchant");
+    expect(JSON.stringify(forms[0])).not.toMatch(/max(imum|Length|Items)|min(imum|Length|Items)|exclusive|pattern/i);
+  });
+  it("checks the answer afterwards: a long name is cut, an impossible amount is refused", async () => {
+    const answer = async (more: object) => scanReceipt(photo(JPEG), model(JSON.stringify({ ...base, ...more })), always);
+    expect(((await (await answer({ merchant: "Toko ".repeat(40) })).json()) as ReceiptReading).merchant).toHaveLength(80);
+    expect((await answer({ items: [{ name: "Beras", quantity: 1, amount: -5 }] })).status).toBe(502);
+    expect((await answer({ total: 9e15 })).status).toBe(502);
   });
   it.each([
     ["another site", JPEG, { "sec-fetch-site": "cross-site" }, 403], ["another origin", JPEG, { origin: "https://evil.test" }, 403], ["a broken origin", JPEG, { origin: "null" }, 403],
