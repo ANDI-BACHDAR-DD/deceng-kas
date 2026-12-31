@@ -31,6 +31,24 @@ export function nextDue(bill: Bill, transactions: readonly Transaction[], today:
   return open ?? null;
 }
 
+const COMMON = new Set(["tagihan", "bayar", "bulan", "bulanan", "langganan", "iuran", "rumah", "kantor", "tahunan", "biaya", "cicilan", "untuk", "dari"]);
+const telling = (text: string) => text.toLowerCase().split(/[^\p{L}\d]+/u).filter((word) => word.length >= 3 && !COMMON.has(word));
+/** The open bill that somebody means who writes "bayar listrik 450rb". Without this the bill would stay open, and its money would be counted twice. */
+export function billFor(note: string, bills: readonly Bill[], transactions: readonly Transaction[], today: string): Due | null {
+  const said = new Set(telling(note));
+  if (said.size === 0) return null;
+  const fits = bills
+    .map((bill) => ({ bill, shared: telling(bill.name).filter((word) => said.has(word)).length }))
+    .filter(({ shared }) => shared > 0)
+    .sort((a, b) => b.shared - a.shared);
+  for (const { bill } of fits) {
+    const due = nextDue(bill, transactions, today);
+    // Nobody pays much earlier than that.
+    if (due && daysBetween(today, due.day) <= 14) return due;
+  }
+  return null;
+}
+
 export type Urgency = "LATE" | "SOON" | "LATER";
 /** Three days are enough to move money to the right wallet. */
 export function urgency(day: string, today: string): Urgency {

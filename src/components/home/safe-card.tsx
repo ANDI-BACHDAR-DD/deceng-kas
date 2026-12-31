@@ -56,14 +56,16 @@ export function SafeCard({ books, today }: { books: Books; today: string }) {
   const look = LOOK[safe.status];
   const share = safe.allowance > 0 ? safe.spentToday / safe.allowance : safe.spentToday > 0 ? 1 : 0;
   const over = safe.left < 0;
+  // Somebody who has filled in nothing yet has not overspent either.
+  const blank = safe.budget === 0 && safe.cash === 0 && safe.spent === 0 && safe.billsOpen === 0;
   return (
     <section aria-labelledby="jatah" className="glass rounded-3xl p-5 sm:p-7">
       <div className="flex items-center justify-between gap-3">
         <h1 id="jatah" className="text-body font-semibold">Jatah aman hari ini</h1>
-        <span className={cn("rounded-full px-3 py-1 text-note font-bold", look.chip)}>{look.word}</span>
+        {blank ? null : <span className={cn("rounded-full px-3 py-1 text-note font-bold", look.chip)}>{look.word}</span>}
       </div>
       <p className="mt-4"><BigMoney amount={over ? -safe.left : safe.left} className="text-[clamp(2.5rem,11.5vw,4.25rem)] leading-none" /></p>
-      <p className="mt-2.5 text-body text-muted">{over ? (safe.allowance === 0 && safe.spentToday === 0 ? "kurang untuk tagihan dan belanja sampai gajian" : "melewati jatah hari ini") : "masih boleh dibelanjakan hari ini"}</p>
+      <p className="mt-2.5 text-body text-muted">{blank ? "Isi saldo dompet dulu, nanti jatah hariannya muncul di sini." : over ? (safe.allowance === 0 && safe.spentToday === 0 ? "kurang untuk tagihan dan belanja sampai gajian" : "melewati jatah hari ini") : "masih boleh dibelanjakan hari ini"}</p>
 
       <Meter share={share} tone={look.tone} className="mt-6 h-3.5" label={`${percent(safe.spentToday, safe.allowance)} persen jatah hari ini terpakai`} />
       <p className="mt-2.5 flex flex-wrap justify-between gap-x-4 gap-y-1 text-note text-muted"><span>Terpakai <Money amount={safe.spentToday} className="text-ink" /></span><span>dari <Money amount={safe.allowance} className="text-ink" /></span></p>

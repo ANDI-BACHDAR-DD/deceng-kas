@@ -10,3 +10,6 @@ export const BudgetsLoader = dynamic(() => import("./budgets/budgets").then((mod
 export const HistoryLoader = dynamic(() => import("./transactions/history").then((module) => module.History), { ssr: false, loading: () => <Outline title="Riwayat" /> });
 export const SubscriptionsLoader = dynamic(() => import("./bills/subscriptions").then((module) => module.Subscriptions), { ssr: false, loading: () => <Outline title="Tagihan dan langganan" /> });
 export const GoalsLoader = dynamic(() => import("./goals/goals").then((module) => module.Goals), { ssr: false, loading: () => <Outline title="Target tabungan" /> });
+export const AnalyticsLoader = dynamic(() => import("./analytics/analytics").then((module) => module.Analytics), { ssr: false, loading: () => <Outline title="Analitik" /> });
+export const AccountLoader = dynamic(() => import("./account/account-view").then((module) => module.AccountView), { ssr: false, loading: () => <Outline title="Akun dan cadangan" /> });
+export const CallbackLoader = dynamic(() => import("./account/callback").then((module) => module.Callback), { ssr: false });

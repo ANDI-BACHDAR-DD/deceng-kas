@@ -3,8 +3,9 @@
 import { motion, useDragControls } from "framer-motion";
 import { X } from "lucide-react";
 import { Dialog } from "radix-ui";
-import { useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { useKas } from "@/stores/kas";
 
 const WIDE = "(min-width: 768px)";
 function useWide(): boolean {
@@ -26,6 +27,11 @@ function useWide(): boolean {
 export function Panel({ open, onOpenChange, title, description, children }: { open: boolean; onOpenChange: (open: boolean) => void; title: string; description?: string; children: ReactNode }) {
   const wide = useWide();
   const drag = useDragControls();
+  const dismiss = useKas((state) => state.dismiss);
+  // An older notice would cover the button at the bottom of the panel.
+  useEffect(() => {
+    if (open) dismiss();
+  }, [open, dismiss]);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>

@@ -167,7 +167,7 @@ export const useKas = create<KasState>((set, get) => {
       const edits = drafts.map((draft, at): db.Edit => {
         // A millisecond apart, so that the entries of one sentence keep their order.
         const stamp = new Date(now + at).toISOString();
-        return { table: "transactions", put: { bill_id: null, bill_due: null, goal_id: null, ...draft, id: crypto.randomUUID(), source, created_at: stamp, updated_at: stamp } };
+        return { table: "transactions", put: { bill_id: null, bill_due: null, goal_id: null, ...draft, id: draft.bill_id && draft.bill_due ? paymentId({ id: draft.bill_id }, draft.bill_due) : crypto.randomUUID(), source, created_at: stamp, updated_at: stamp } };
       });
       const done = await get().edit(edits, text ?? (drafts.length === 1 ? "Transaksi tercatat." : `${drafts.length} transaksi tercatat.`));
       const last = drafts.findLast((draft) => draft.kind === "EXPENSE");

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dueDays, dues, nextDue, paymentId, urgency, yearly, yearlyTotal } from "@/lib/money/bills";
+import { billFor, dueDays, dues, nextDue, paymentId, urgency, yearly, yearlyTotal } from "@/lib/money/bills";
 import { addDays, cycleOf, daysBetween, dateIn, sayDue } from "@/lib/money/days";
 import { DEMO_BALANCES, demoBooks } from "@/lib/money/demo";
 import { envelopes, level } from "@/lib/money/envelopes";
@@ -128,6 +128,12 @@ describe("bills", () => {
     expect(nextDue(one, [paid], "2026-12-15")!.day).toBe("2027-01-10");
     expect(dues([one], [paid], "2026-12-01", "2027-02-01").map((due) => due.paid !== null)).toEqual([true, false]);
     expect(nextDue({ ...one, paused: true }, [], "2026-12-15")).toBeNull();
+  });
+  it("are recognised in what somebody writes, but only when they are due", () => {
+    const list = [bill(275_000, 7, { id: "pln", name: "Listrik PLN" }), bill(350_000, 2, { id: "net", name: "Internet rumah" }), bill(150_000, 22, { id: "bpjs", name: "BPJS Kesehatan" })];
+    const found = (note: string, rows: Transaction[] = []) => billFor(note, list.map((row) => ({ ...row, starts_on: "2026-12-31" })), rows, "2026-12-31")?.bill.id ?? null;
+    expect([found("Listrik"), found("Tagihan internet"), found("BPJS"), found("Kopi"), found("Belanja rumah"), found("")]).toEqual(["pln", "net", null, null, null, null]);
+    expect(found("Listrik", [entry("EXPENSE", 275_000, "2026-12-31", { bill_id: "pln", bill_due: "2027-01-07", category: "BILLS" })])).toBeNull();
   });
   it("warn three days ahead", () => {
     expect(["2026-12-30", "2026-12-31", "2027-01-03", "2027-01-04"].map((day) => urgency(day, "2026-12-31"))).toEqual(["LATE", "SOON", "SOON", "LATER"]);

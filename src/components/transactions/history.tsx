@@ -56,7 +56,7 @@ export function History() {
           <ChipSelect label="Saring kategori" value={category} onChange={setCategory} options={[{ value: "ALL", label: "Semua kategori" }, { value: "TRANSFER", label: "Transfer" }, ...[...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES].map((value) => ({ value, label: CATEGORY_NAMES[value] }))]} />
         </div>
       </div>
-      <dl className="glass mb-8 grid grid-cols-2 gap-x-4 gap-y-4 rounded-3xl p-5 sm:grid-cols-3 sm:p-6 [&_dd]:mt-1 [&_dd]:text-[clamp(1rem,4.4vw,1.375rem)] [&_dd]:font-semibold [&_dt]:text-note [&_dt]:text-muted">
+      <dl className="glass mb-8 grid grid-cols-2 gap-x-4 max-[22rem]:grid-cols-1 gap-y-4 rounded-3xl p-5 sm:grid-cols-3 sm:p-6 [&_dd]:mt-1 [&_dd]:text-[clamp(1rem,4.4vw,1.375rem)] [&_dd]:font-semibold [&_dt]:text-note [&_dt]:text-muted">
         <div className={cell}><dt>Masuk</dt><dd><Money amount={sum.income} className="text-mint-ink" /></dd></div>
         <div className={cell}><dt>Keluar</dt><dd><Money amount={sum.expense} /></dd></div>
         <div className={cell}><dt>Selisih</dt><dd><Money amount={sum.income - sum.expense} sign className={sum.income < sum.expense ? "text-coral-ink" : undefined} /></dd></div>

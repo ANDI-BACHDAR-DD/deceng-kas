@@ -6,8 +6,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useDay } from "@/hooks/use-books";
 import { useDictation, type Tongue } from "@/hooks/use-dictation";
+import { billFor } from "@/lib/money/bills";
 import { newestFirst } from "@/lib/money/ledger";
-import { parse, type Item } from "@/lib/parse/parse";
+import { parse } from "@/lib/parse/parse";
 import { cn } from "@/lib/utils";
 import { recall, remember, useKas } from "@/stores/kas";
 import { Preview, ready, type Shown } from "./preview";
@@ -23,7 +24,7 @@ export function QuickEntry({ id, autoFocus = false, onSaved }: { id?: string; au
   const [spoken, setSpoken] = useState(false);
   const [tongue, setTongue] = useState<Tongue>(() => (recall(TONGUE_KEY) === "en-US" ? "en-US" : "id-ID"));
   // Corrections by hand. They belong to an entry and not to a place in the sentence, so typing on doesn't move them to another one.
-  const [changes, setChanges] = useState<Record<string, Partial<Item> | null>>({});
+  const [changes, setChanges] = useState<Record<string, Partial<Shown> | null>>({});
   const [busy, setBusy] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
   const before = useRef("");
@@ -34,15 +35,22 @@ export function QuickEntry({ id, autoFocus = false, onSaved }: { id?: string; au
     if (!text.trim()) return [];
     const fallback = wallets.some((wallet) => wallet.id === lastWallet) ? lastWallet : (wallets.find((wallet) => wallet.kind !== "SAVINGS")?.id ?? wallets[0]?.id ?? null);
     const seen = new Map<string, number>();
+    const paid = new Set<string>();
     return parse(text, { wallets, today, fallback, past }).flatMap((item) => {
       const name = `${item.note}|${item.amount}|${item.kind}`;
       const count = (seen.get(name) ?? 0) + 1;
       seen.set(name, count);
       const key = `${name}|${count}`;
       const change = changes[key];
-      return change === null ? [] : [{ ...item, ...change, key }];
+      if (change === null) return [];
+      const shown = { ...item, ...change, key };
+      const due = shown.kind === "EXPENSE" ? billFor(item.note, books.bills, books.transactions, today) : null;
+      // One bill is paid once, also when the sentence names it twice.
+      const free = due && !paid.has(due.bill.id) ? due : null;
+      if (free) paid.add(free.bill.id);
+      return [{ ...shown, due: free }];
     });
-  }, [text, wallets, today, lastWallet, past, changes]);
+  }, [text, wallets, today, lastWallet, past, changes, books.bills, books.transactions]);
 
   const take = useCallback((heard: string) => {
     setSpoken(true);
@@ -61,7 +69,7 @@ export function QuickEntry({ id, autoFocus = false, onSaved }: { id?: string; au
     if (!can) return;
     stop();
     setBusy(true);
-    const done = await add(items.map((item) => ({ kind: item.kind, amount: item.amount, wallet_id: item.wallet_id!, to_wallet_id: item.to_wallet_id, category: item.category, note: item.note, day: item.day })), spoken ? "VOICE" : "TYPED");
+    const done = await add(items.map((item) => ({ kind: item.kind, amount: item.amount, wallet_id: item.wallet_id!, to_wallet_id: item.to_wallet_id, category: item.category, note: item.note, day: item.day, ...(item.due && !item.apart ? { bill_id: item.due.bill.id, bill_due: item.due.day } : {}) })), spoken ? "VOICE" : "TYPED");
     setBusy(false);
     if (!done) return;
     setText("");

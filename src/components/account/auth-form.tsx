@@ -18,7 +18,7 @@ export function explain(message: string): string {
   if (text.includes("already registered")) return "Email ini sudah punya akun. Pilih Masuk.";
   if (text.includes("rate limit") || text.includes("security purposes")) return "Terlalu sering dicoba. Tunggu satu menit, lalu coba lagi.";
   if (text.includes("password")) return "Pilih kata sandi yang lebih panjang: paling sedikit 8 huruf, dengan angka.";
-  if (text.includes("fetch") || text.includes("network")) return "Server akun tidak bisa dihubungi. Jadwal di perangkat ini tetap jalan.";
+  if (text.includes("fetch") || text.includes("network")) return "Server akun tidak bisa dihubungi. Catatan di perangkat ini tetap jalan.";
   return "Belum berhasil. Coba lagi sebentar lagi.";
 }
 const messageOf = (problem: unknown) => (problem instanceof Error ? problem.message : "");
