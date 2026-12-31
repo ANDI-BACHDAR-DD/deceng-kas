@@ -42,7 +42,7 @@ function Form({ row, onDone }: { row: Transaction; onDone: () => void }) {
       <AmountField label="Nominal" value={amount} onChange={(next) => { setAmount(next); setProblem(undefined); }} />
       <Field label="Catatan" value={note} maxLength={140} onChange={(event) => setNote(event.target.value)} />
       {kind === "TRANSFER" ? null : <Select label="Kategori" value={(list as readonly (Category | null)[]).includes(category) ? category! : list.at(-1)!} options={list.map((value) => ({ value, label: CATEGORY_NAMES[value] }))} onChange={(event) => setCategory(event.target.value as Category)} />}
-      <div className={kind === "TRANSFER" ? "grid grid-cols-2 gap-3" : undefined}>
+      <div className={kind === "TRANSFER" ? "space-y-4" : undefined}>
         <Select label={kind === "TRANSFER" ? "Dari" : "Dompet"} value={wallet} options={wallets} onChange={(event) => setWallet(event.target.value)} />
         {kind === "TRANSFER" ? <Select label="Ke" value={target ?? ""} options={wallets} onChange={(event) => setTarget(event.target.value)} /> : null}
       </div>

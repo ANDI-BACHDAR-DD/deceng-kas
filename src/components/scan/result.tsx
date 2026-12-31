@@ -44,13 +44,13 @@ export function Result({ scan, reading, today }: { scan: Scan; reading: ReceiptR
       {check === "DIFFERS" ? <p className="flex items-start gap-2 text-note font-semibold text-amber-ink"><CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><span>Rinciannya berjumlah <Money amount={sum} />, berbeda dari totalnya. Cocokkan dengan struk.</span></p> : null}
       {twin ? <p className="flex items-start gap-2 text-note font-semibold text-amber-ink"><CopyCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><span>Mungkin sudah tercatat: {twin.note || "tanpa catatan"}, {rupiah(twin.amount)}, {sayDay(twin.day, today).toLowerCase()}.</span></p> : null}
       <Segmented label="Arah uang" value={kind} onChange={setKind} options={[{ value: "EXPENSE", label: "Keluar" }, { value: "INCOME", label: "Masuk" }]} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="@container"><div className="grid gap-4 @md:grid-cols-2">
         <AmountField label="Total" value={amount} onChange={(next) => { setAmount(next); setProblem(undefined); }} problem={problem ?? (doubts.includes("AMOUNT") && amount === "" ? "Totalnya tidak terbaca. Isi dari struk." : undefined)} />
         <Field label="Tempat atau catatan" value={note} maxLength={140} onChange={(event) => setNote(event.target.value)} />
         <Select label="Kategori" value={chosen} options={list.map((entry) => ({ value: entry, label: CATEGORY_NAMES[entry] }))} onChange={(event) => setCategory(event.target.value as Category)} />
         <Select label="Dompet" value={wallet} options={wallets.map((entry) => ({ value: entry.id, label: entry.name }))} flag={doubts.includes("WALLET") ? (reading.payment ? `Di struk tertulis ${reading.payment}. Pilih dompetnya.` : "Cara bayarnya tidak terbaca.") : undefined} onChange={(event) => setWallet(event.target.value)} />
         <Field label="Tanggal" type="date" value={day} max={today} required flag={doubts.includes("DAY") ? "Tanggalnya tidak terbaca, jadi diisi hari ini." : doubts.includes("DAY_OLD") && day === draft.day ? `Lebih dari setahun lalu: ${fullDay(day)}. Benar?` : undefined} onChange={(event) => setDay(event.target.value)} />
-      </div>
+      </div></div>
       {reading.items.length > 0 ? (
         <details className="group border-t pt-4 text-note">
           <summary className="cursor-pointer rounded font-semibold">{reading.items.length} baris di struk</summary>

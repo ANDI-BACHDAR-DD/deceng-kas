@@ -48,7 +48,7 @@ function Form({ from, onDone }: { from: string | null; onDone: () => void }) {
       <Select label="Dari" value={source} options={options} onChange={(event) => choose("SOURCE", event.target.value)} hint={value && rest < 0 ? `Saldonya kurang ${rupiah(-rest)}. Tetap bisa dicatat.` : undefined} />
       <ArrowDown className="mx-auto size-5 text-muted" aria-hidden="true" />
       <Select label="Ke" value={target} options={options} onChange={(event) => choose("TARGET", event.target.value)} />
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 max-[22rem]:grid-cols-1">
         <Field label="Tanggal" type="date" value={day} max={today} required onChange={(event) => setDay(event.target.value)} />
         <Field label="Catatan" value={note} maxLength={140} placeholder="Boleh kosong" onChange={(event) => setNote(event.target.value)} />
       </div>
