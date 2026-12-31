@@ -1,7 +1,8 @@
+import { APICallError } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { describe, expect, it } from "vitest";
 import { limiter } from "@/lib/ai/limit";
-import { imageType, LONGEST, scanReceipt } from "@/lib/ai/scan-receipt";
+import { imageType, LONGEST, reasonOf, scanReceipt } from "@/lib/ai/scan-receipt";
 import { SAMPLES } from "@/lib/scan/samples";
 import { ReceiptReading, toScan, twinOf } from "@/lib/scan/shape";
 import type { Transaction } from "@/lib/money/types";
@@ -68,6 +69,12 @@ describe("the server route", () => {
     expect((await scanReceipt(photo(JPEG), model("not json"), always)).status).toBe(502);
     expect((await scanReceipt(photo(JPEG), model(JSON.stringify({ ...base, total: -5 })), always)).status).toBe(502);
     expect((await scanReceipt(photo(JPEG), model(JSON.stringify({ ...base, total: 28.5 })), always)).status).toBe(502);
+  });
+  it("logs why Google refused, but never a key", () => {
+    const refused = (statusCode: number, message: string) => reasonOf(new APICallError({ message, statusCode, url: "", requestBodyValues: {} }));
+    const key = `AIza${"x1Y-".repeat(9)}`;
+    expect(refused(403, `Consumer 'api_key:${key}' has been suspended.`)).toBe("403 Consumer 'api_key:[removed]' has been suspended.");
+    expect(reasonOf(new TypeError("private"))).toBe("TypeError");
   });
   it("knows pictures by their first bytes", () => {
     expect([JPEG, Uint8Array.from([0x89, 0x50, 0x4e, 0x47]), new TextEncoder().encode("RIFF....WEBP"), new TextEncoder().encode("GIF89a")].map(imageType)).toEqual(["image/jpeg", "image/png", "image/webp", null]);

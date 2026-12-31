@@ -1,4 +1,4 @@
-import { generateText, Output, type LanguageModel } from "ai";
+import { APICallError, generateText, Output, RetryError, type LanguageModel } from "ai";
 import { ReceiptReading } from "@/lib/scan/shape";
 import { fromThisSite, say, visitorOf } from "./guard";
 import { limiter } from "./limit";
@@ -25,6 +25,13 @@ export function imageType(bytes: Uint8Array): "image/jpeg" | "image/png" | "imag
 /** Twenty an hour for one visitor, and 400 a day for everybody together, on each server. */
 export const defaultLimit = limiter(20, 3_600_000, 400);
 
+/** Why Google refused, in its own words but short, so that the owner of the site can tell a wrong key from an empty quota. Anything that looks like a key is taken out. */
+export function reasonOf(problem: unknown): string {
+  const last = RetryError.isInstance(problem) ? problem.lastError : problem;
+  if (!APICallError.isInstance(last)) return last instanceof Error ? last.name : "unknown";
+  return `${last.statusCode ?? "no answer"} ${last.message.replace(/[\w.-]{24,}/g, "[removed]").slice(0, 200)}`;
+}
+
 /** Reads one picture. It keeps nothing and writes nothing about the picture to a log. */
 export async function scanReceipt(request: Request, model: LanguageModel | null, allow: (visitor: string) => boolean = defaultLimit): Promise<Response> {
   if (!fromThisSite(request)) return say(403, "Hanya untuk halaman Deceng Kas.");
@@ -48,8 +55,8 @@ export async function scanReceipt(request: Request, model: LanguageModel | null,
     });
     return Response.json(output, { headers: { "cache-control": "no-store" } });
   } catch (problem) {
-    // The kind of the problem, and never what was in the picture.
-    console.error("scan failed:", problem instanceof Error ? problem.name : "unknown");
+    // The reason, and never what was in the picture.
+    console.error("scan failed:", reasonOf(problem));
     return say(502, "Pemindai AI tidak menjawab. Coba lagi, atau ketik saja transaksinya.");
   }
 }
